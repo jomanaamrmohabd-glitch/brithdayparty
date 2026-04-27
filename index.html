@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Birthday 🎂</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: monospace;
+    background: #0b0f2f;
+}
+
+/* 🌌 نجوم */
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    opacity: 0.6;
+}
+
+/* ✨ blur layer */
+.blur {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(3px);
+}
+
+/* CENTER */
+.center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: white;
+}
+
+/* BUTTON */
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    background: #ffcc00;
+    cursor: pointer;
+}
+
+/* 🍰 CAKE */
+.layer {
+    width: 200px;
+    height: 30px;
+    margin: 5px auto;
+    border-radius: 6px;
+    opacity: 0;
+    transform: translateY(-40px);
+}
+
+.l1 { background: #ff4d4d; }
+.l2 { background: #ff9933; }
+.l3 { background: #ffee33; }
+.l4 { background: #33cc66; }
+
+.show {
+    animation: drop 0.5s forwards;
+}
+
+@keyframes drop {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 🕯️ */
+.candle {
+    width: 8px;
+    height: 25px;
+    background: white;
+    margin: auto;
+    position: relative;
+}
+
+.flame {
+    width: 8px;
+    height: 10px;
+    background: orange;
+    border-radius: 50%;
+    position: absolute;
+    top: -12px;
+    display: none;
+    animation: flicker 0.2s infinite;
+}
+
+@keyframes flicker {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+}
+
+/* 🪑 table */
+.table {
+    width: 260px;
+    height: 20px;
+    background: white;
+    margin: 10px auto;
+}
+
+/* lighter */
+.lighter {
+    width: 40px;
+    height: 60px;
+    background: gray;
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    border-radius: 6px;
+}
+
+/* countdown */
+.count {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 80px;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="blur"></div>
+<div id="app"></div>
+<audio id="fireSound" src="fire.mp3"></audio>
+
+<script>
+
+let app = document.getElementById("app");
+
+/* 🌌 stars */
+for(let i=0;i<80;i++){
+    let s = document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*100+"vw";
+    s.style.top=Math.random()*100+"vh";
+    document.body.appendChild(s);
+}
+
+/* PAGE1 */
+function page1(){
+    app.innerHTML=`
+    <div class="center">
+        <h1>wants to see your birthday cake?</h1>
+        <button onclick="page2()">Continue</button>
+    </div>`;
+}
+
+/* PAGE2 */
+function page2(){
+    app.innerHTML=`
+    <div class="center">
+        <div id="cake"></div>
+        <div class="candle"><div id="flame" class="flame"></div></div>
+        <div class="table"></div>
+        <p id="text">Drag the lighter to light the candle</p>
+    </div>
+
+    <div class="lighter" id="lighter"></div>
+    `;
+
+    buildCake();
+    drag();
+}
+
+/* cake build */
+function buildCake(){
+    let cake=document.getElementById("cake");
+    ["l1","l2","l3","l4"].forEach((c,i)=>{
+        setTimeout(()=>{
+            let d=document.createElement("div");
+            d.className="layer "+c;
+            cake.appendChild(d);
+            d.classList.add("show");
+        },i*600);
+    });
+}
+
+/* drag */
+function drag(){
+    let lighter=document.getElementById("lighter");
+    let flame=document.getElementById("flame");
+    let lit=false,drag=false;
+
+    lighter.onpointerdown=()=>drag=true;
+    document.onpointerup=()=>drag=false;
+
+    document.onpointermove=e=>{
+        if(!drag||lit) return;
+
+        lighter.style.left=e.clientX+"px";
+        lighter.style.top=e.clientY+"px";
+
+        let c=document.querySelector(".candle").getBoundingClientRect();
+
+        if(e.clientX>c.left&&e.clientX<c.right&&e.clientY>c.top&&e.clientY<c.bottom){
+            lit=true;
+            flame.style.display="block";
+            document.getElementById("fireSound").play();
+            countdown();
+        }
+    }
+}
+
+/* countdown */
+function countdown(){
+    let t=document.getElementById("text");
+    t.innerText="blow the candle";
+
+    let c=10;
+    let div=document.createElement("div");
+    div.className="count";
+    document.body.appendChild(div);
+
+    let i=setInterval(()=>{
+        div.innerText=c;
+        c--;
+        if(c<0){
+            clearInterval(i);
+            div.remove();
+            end();
+        }
+    },1000);
+}
+
+/* end */
+function end(){
+    document.getElementById("flame").style.display="none";
+
+    app.innerHTML=`
+    <div class="center">
+        <h1>HAPPY BIRTHDAY OUR NOUR 🎉</h1>
+        <p>ENJOY YOUR CAKE</p>
+    </div>`;
+}
+
+page1();
+
+</script>
+</body>
+</html>
